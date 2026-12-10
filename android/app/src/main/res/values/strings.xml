@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BEEYONEEK</string>
+    <string name="title_activity_main">BEEYONEEK</string>
+    <string name="package_name">com.beeyoneek.app</string>
+    <string name="custom_url_scheme">com.beeyoneek.app</string>
+</resources>

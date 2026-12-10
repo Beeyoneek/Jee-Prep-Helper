@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #080d1c;
+  --color-deep: #101b35;
+  --color-electric: #397bff;
+  --color-violet: #8065ff;
+  --color-soft: #f4f6ff;
+  --color-muted: #a3adcc;
+}
+
+html { color-scheme: dark; background: var(--color-navy); }
+body { margin: 0; min-height: 100dvh; color: var(--color-soft); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+@layer components {
+  .glass {
+    background: linear-gradient(145deg, rgb(28 43 80 / 0.86), rgb(16 27 53 / 0.82));
+    border: 1px solid rgb(244 246 255 / 0.09);
+    border-radius: 1.5rem;
+    box-shadow: inset 0 1px 0 rgb(244 246 255 / 0.07), 0 12px 32px rgb(0 0 0 / 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+:focus-visible { outline: 2px solid var(--color-electric); outline-offset: 3px; }
+
+/* Ambient light: radial gradients moved by transform only, cheap on Android */
+.orb { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
+.orb-blue { top: -45vmax; left: -35vmax; background: radial-gradient(closest-side, rgb(57 123 255 / 0.22), transparent); }
+.orb-violet { bottom: -50vmax; right: -35vmax; background: radial-gradient(closest-side, rgb(128 101 255 / 0.2), transparent); animation-delay: -9s; }
+@keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
