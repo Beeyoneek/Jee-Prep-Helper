@@ -1,3 +1,10 @@
 node_modules
 dist
 *.local
+
+# uncleaned PYQ database (kept local, not for git)
+src/data/pyq/user_imported_questions.json
+src/data/pyq/jeeAdvanced2025.ts.backup
+memory/
+fix_escaping.cjs
+scripts/

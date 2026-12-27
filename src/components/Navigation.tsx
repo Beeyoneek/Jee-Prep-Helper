@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
 import { NAV, type RouteId } from '../nav'
-import { LogoMark, Wordmark, User, LogOut } from './Logo'
+import { LogoMark, Wordmark } from './Logo'
+import { User, LogOut } from 'lucide-react'
 
 /** Bottom bar on phones, sidebar from the lg breakpoint. */
-export function Navigation({ active, user }: { active: RouteId; user?: { displayName: string | null } }) {
+export function Navigation({ active, user, logout }: { active: RouteId; user?: { displayName: string | null }; logout: () => void }) {
   return (
     <nav aria-label="Main" className="glass fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 p-1.5 lg:inset-y-4 lg:right-auto lg:left-4 lg:w-56 lg:p-4">
       <div className="mb-8 hidden items-center gap-3 lg:flex">

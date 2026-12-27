@@ -94,7 +94,7 @@ export function QuestionBank({
   } = usePersonalLibrary()
   const { states, toggleBookmark, setRevisionStatus, recordAttempt } = useQuestionStates()
 
-  const pyqStats = useMemo(() => getPyqStats(PYQ_QUESTIONS), [])
+  const pyqStats = useMemo(() => getPyqStats(PYQ_QUESTIONS), [PYQ_QUESTIONS.length])
 
   const activePool = library === 'pyq' ? PYQ_QUESTIONS : personalQuestions
 
@@ -249,7 +249,7 @@ export function QuestionBank({
           )}
           <h1 className="text-2xl font-bold tracking-tight">Question Bank</h1>
           <p className="mt-0.5 text-xs text-muted">
-            {pyqStats.total} verified/audited PYQs across JEE Main, JEE Advanced &amp; AIEEE · {personalQuestions.length} personal questions
+            {pyqStats.total} verified/audited PYQs · {personalQuestions.length} personal questions
           </p>
         </div>
 

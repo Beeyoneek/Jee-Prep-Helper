@@ -4,9 +4,8 @@ import { GlassCard } from '../components/GlassCard'
 import { LogoMark, Wordmark } from '../components/Logo'
 import { ProgressBar, ProgressRing } from '../components/Progress'
 import { AdMobBanner } from '../components/AdMob'
-import { useEffect } from 'react'
-import { EXAMS, SUBJECTS } from '../data/catalog'
 import { PYQ_QUESTIONS, PYQ_DUPLICATE_COUNT, getPyqStats } from '../data/pyq/index'
+import { EXAMS, SUBJECTS } from '../data/catalog'
 
 const ENTRIES = [
   { title: 'Chapter-wise PYQs', note: 'Arrives in Step 3', icon: BookOpen, href: '#/practice' },
@@ -45,19 +44,20 @@ export function Home() {
           </div>
           <div className="flex items-center gap-5">
             <ProgressRing
-              done={stats.byExam.main > 0 ? 15 : 0}
-              goal={stats.total > 0 ? 20 : 10}
+              done={stats.total}
+              goal={stats.total || 1}
               color="#35C9B0"
             />
             <p className="text-sm text-muted opacity-70">
               {stats.total} questions available — {stats.verifiedCount} verified
+              {PYQ_DUPLICATE_COUNT > 0 && ` — ${PYQ_DUPLICATE_COUNT} duplicates merged`}
             </p>
           </div>
           <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
             {[
               { label: 'Total Questions', value: `${stats.total}` },
               { label: 'Verified', value: `${stats.verifiedCount}` },
-              { label: 'Coverage', value: `${Object.values(stats.byExam).reduce((a, b) => a + b, 0)}` },
+              { label: 'Coverage', value: `${Object.keys(stats.byExam).length}` },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl bg-navy/60 py-2">
                 <dt className="text-[11px] text-muted">{s.label}</dt>
@@ -73,20 +73,25 @@ export function Home() {
           <h2 id="subjects" className="text-lg font-semibold">Subjects</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {SUBJECTS.map(({ id, name, blurb, icon: Icon }) => (
-            <a key={name} href="#/practice" className="glass block p-5 transition hover:-translate-y-0.5 active:scale-[0.98]">
-              <Icon className="mb-3 size-7 text-electric" aria-hidden />
-              <h3 className="font-semibold">{name}</h3>
-              <p className="mt-1 mb-4 text-sm text-muted">{blurb}</p>
-              <ProgressBar
-                value={stats.bySubject[id] ?? 0}
-                label={`${name} progress`}
-              />
-              <p className="mt-2 text-xs text-muted opacity-70">
-                {stats.bySubject[id] ?? 0}% complete
-              </p>
-            </a>
-          ))}
+          {SUBJECTS.map(({ id, name, blurb, icon: Icon }) => {
+            const subjectCount = stats.bySubject[name] ?? 0
+            const totalForSubject = stats.total > 0 ? stats.total : 1
+            const pct = Math.min(100, Math.round((subjectCount / totalForSubject) * 100))
+            return (
+              <a key={name} href="#/practice" className="glass block p-5 transition hover:-translate-y-0.5 active:scale-[0.98]">
+                <Icon className="mb-3 size-7 text-electric" aria-hidden />
+                <h3 className="font-semibold">{name}</h3>
+                <p className="mt-1 mb-4 text-sm text-muted">{blurb}</p>
+                <ProgressBar
+                  value={pct}
+                  label={`${name} progress`}
+                />
+                <p className="mt-2 text-xs text-muted opacity-70">
+                  {subjectCount} questions available ({pct}%)
+                </p>
+              </a>
+            )
+          })}
         </div>
       </section>
 

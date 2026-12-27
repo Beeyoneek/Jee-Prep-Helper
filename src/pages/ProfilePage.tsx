@@ -1,124 +1,189 @@
-import { User, LogOut, BookOpen, Timer, Circle, Palette, Shield, ChartBar, ArrowRight } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { useState } from 'react'
+import { User, Cloud, CloudOff, RefreshCw, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { AdMobBanner } from '../components/AdMob'
-import { useEffect } from 'react'
 
 export function ProfilePage() {
-  const { user, logout, user: authUser } = useAuth()
+  const { user, logout, signInWithEmail, signUpWithEmail, syncNow, cloudConfigured, syncStatus } = useAuth()
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setError(null)
+    setBusy(true)
+    const err =
+      mode === 'in'
+        ? await signInWithEmail(email.trim(), password)
+        : await signUpWithEmail(email.trim(), password, name.trim() || email.split('@')[0])
+    setBusy(false)
+    if (err) setError(err)
+  }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-navy to-violet p-8 lg:p-12 text-center">
-        <h1 className="text-4xl font-bold mb-4">Sign in to track progress</h1>
-        <p className="text-muted mb-8">
-          Your question attempts, streaks, and collections will sync across devices
-          once you sign in.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+      <div className="mx-auto max-w-lg space-y-4">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold">Track your progress</h1>
+          <p className="mt-2 text-sm text-muted">
+            {cloudConfigured
+              ? 'Sign in to sync your attempts, streaks and bookmarks across devices.'
+              : 'Sign in locally to track progress. Cloud sync activates once Firebase keys are added (src/services/firebase.ts).'}
+          </p>
+        </div>
+
+        <div className="glass p-6">
+          <div className="mb-4 flex gap-2">
+            <button
+              onClick={() => setMode('in')}
+              className={`flex-1 rounded-xl py-2 text-sm font-medium transition ${mode === 'in' ? 'bg-electric/20 text-electric' : 'bg-navy/60 text-muted'}`}
+            >
+              Sign in
+            </button>
+            <button
+              onClick={() => setMode('up')}
+              className={`flex-1 rounded-xl py-2 text-sm font-medium transition ${mode === 'up' ? 'bg-violet/20 text-violet' : 'bg-navy/60 text-muted'}`}
+            >
+              Create account
+            </button>
+          </div>
+
+          {mode === 'up' && (
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Display name"
+              className="mb-3 w-full rounded-xl bg-navy/60 px-4 py-2.5 text-sm outline-none placeholder:text-muted/60"
+            />
+          )}
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            placeholder="Email"
+            className="mb-3 w-full rounded-xl bg-navy/60 px-4 py-2.5 text-sm outline-none placeholder:text-muted/60"
+          />
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            placeholder="Password"
+            className="mb-3 w-full rounded-xl bg-navy/60 px-4 py-2.5 text-sm outline-none placeholder:text-muted/60"
+          />
+
+          {error && <p className="mb-3 text-xs text-red-400">{error}</p>}
+
           <button
-            onClick={() => {}}
-            className="bg-electric text-white px-6 py-3 rounded-lg hover:bg-violet/90 transition"
+            onClick={submit}
+            disabled={busy || !email || !password}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-electric to-violet py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
           >
-            Continue as Guest
+            {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {mode === 'in' ? 'Sign in' : 'Create account'}
           </button>
-          <button
-            onClick={() => {}}
-            className="bg-violet text-white px-6 py-3 rounded-lg hover:bg-electric/90 transition"
-          >
-            Sign in with Email
-          </button>
+        </div>
+
+        <div className="flex items-center justify-center gap-1.5 text-xs text-muted">
+          {cloudConfigured ? <Cloud className="size-4" aria-hidden /> : <CloudOff className="size-4" aria-hidden />}
+          {cloudConfigured ? 'Cloud sync available' : 'Local mode (cloud keys not set)'}
         </div>
       </div>
     )
   }
 
-  // Compute stats from user profile
-  const totalSolved = authUser?.totalQuestionsSolved || 0
-  const accuracy = authUser?.totalQuestionsSolved ? 72 : 0 // placeholder; compute from real data later
-  const streak = authUser?.streakDays || 0
-  const subjects = authUser?.subjectsPracticed || {}
+  const totalSolved = user.totalQuestionsSolved || 0
+  const streak = user.streakDays || 0
+  const subjects = user.subjectsPracticed || {}
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 lg:py-12">
-      <div className="max-w-3xl mx-auto px-4 lg:px-8">
-        {/* Profile Header */}
-        <div className="bg-white rounded-2xl p-6 lg:p-8 mb-8 shadow-sm border border-navy/20">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-16 h-16 rounded-full bg-navy flex items-center justify-center shrink-0">
-              <User className="size-7 text-white" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold">{user.displayName || 'User'}</h2>
-              <p className="text-muted text-sm">{user.email || ''}</p>
-            </div>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="glass p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-electric to-violet">
+            <User className="size-7 text-white" aria-hidden />
           </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-navy/10">
-              <p className="text-muted text-xs">Solved</p>
-              <p className="text-2xl font-bold">{totalSolved}</p>
-            </div>
-            <div className="p-3 rounded-xl bg-violet/10">
-              <p className="text-muted text-xs">Accuracy</p>
-              <p className="text-2xl font-bold">{Math.round(accuracy)}%</p>
-            </div>
-            <div className="p-3 rounded-xl bg-electric/10">
-              <p className="text-muted text-xs">Streak</p>
-              <p className="text-2xl font-bold">{streak} days</p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-bold">{user.displayName || 'User'}</h1>
+            <p className="truncate text-sm text-muted">{user.email || 'Local account'}</p>
           </div>
         </div>
 
-        {/* Progress Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Subjects Practiced */}
-          <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-navy/20">
-            <h3 className="text-lg font-semibold mb-4">Subjects Practiced</h3>
-            <p className="text-muted text-sm mb-4">
-              {Object.keys(subjects || {}).length} subjects
-            </p>
-            <div className="space-y-3">
-              {Object.entries(subjects || {}).map(([name, count]) => (
-                <div key={name} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded bg-navy/20 flex items-center justify-center shrink-0">
-                    <ArrowRight className="size-4 text-navy" />
-                  </div>
-                  <div>
-                    <p className="font-medium">{name}</p>
-                    <p className="text-sm text-muted">{count} questions</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-2xl bg-navy/60 py-3">
+            <p className="text-[11px] text-muted">Solved</p>
+            <p className="text-xl font-bold">{totalSolved}</p>
           </div>
-
-          {/* Mock Test History */}
-          <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-navy/20">
-            <h3 className="text-lg font-semibold mb-4">Mock Test History</h3>
-            <p className="text-muted text-sm">Timed practice records and scores</p>
-            <p className="text-sm text-muted">Coming in Step 5</p>
+          <div className="rounded-2xl bg-navy/60 py-3">
+            <p className="text-[11px] text-muted">Streak</p>
+            <p className="text-xl font-bold">{streak}d</p>
           </div>
-
-          {/* Revision Bookmark */}
-          <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-navy/20">
-            <h3 className="text-lg font-semibold mb-4">Revision Bookmarks</h3>
-            <p className="text-muted text-sm">Mark questions for reattempt</p>
-            <p className="text-sm text-muted">Coming in Step 7</p>
+          <div className="rounded-2xl bg-navy/60 py-3">
+            <p className="text-[11px] text-muted">Subjects</p>
+            <p className="text-xl font-bold">{Object.keys(subjects).length}</p>
           </div>
-        </div>
-
-        {/* Action Bar */}
-        <div className="mt-8 pt-8 border-t border-navy/20">
-          <AdMobBanner adUnitKey="profile" testMode={false} />
-          <button
-            onClick={logout}
-            className="w-full bg-red-100 text-red-800 py-3 rounded-lg hover:bg-red-200 transition font-medium"
-          >
-            Sign Out
-          </button>
         </div>
       </div>
+
+      {/* Cloud sync card */}
+      <div className="glass p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {cloudConfigured ? <Cloud className="size-5 text-electric" aria-hidden /> : <CloudOff className="size-5 text-muted" aria-hidden />}
+            <div>
+              <h2 className="text-sm font-semibold">Cloud Sync</h2>
+              <p className="text-xs text-muted">
+                {!cloudConfigured
+                  ? 'Not configured — add Firebase keys to enable'
+                  : syncStatus.error
+                    ? `Error: ${syncStatus.error}`
+                    : syncStatus.syncing
+                      ? 'Syncing…'
+                      : syncStatus.lastSyncedAt
+                        ? `Last synced ${new Date(syncStatus.lastSyncedAt).toLocaleTimeString()}`
+                        : syncStatus.signedIn
+                          ? 'Signed in to cloud'
+                          : 'Signed out of cloud'}
+              </p>
+            </div>
+          </div>
+          {cloudConfigured && (
+            <button
+              onClick={() => void syncNow()}
+              className="flex items-center gap-1.5 rounded-xl bg-navy/60 px-3 py-2 text-xs text-muted transition hover:text-soft"
+            >
+              {syncStatus.syncing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
+              Sync now
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Subjects breakdown */}
+      {Object.keys(subjects).length > 0 && (
+        <div className="glass p-6">
+          <h2 className="mb-3 text-sm font-semibold">Subjects practiced</h2>
+          <ul className="space-y-2">
+            {Object.entries(subjects).map(([name, count]) => (
+              <li key={name} className="flex items-center justify-between rounded-xl bg-navy/60 px-3 py-2 text-sm">
+                <span>{name}</span>
+                <span className="text-muted">{count} questions</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <AdMobBanner adUnitKey="profile" testMode={false} />
+
+      <button
+        onClick={() => void logout()}
+        className="w-full rounded-xl bg-red-500/10 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/20"
+      >
+        Sign out
+      </button>
     </div>
   )
 }
