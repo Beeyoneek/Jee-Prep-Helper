@@ -20,7 +20,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
+      - run: npx tsc --noEmit
+      - run: npx vite build
 
       - run: npx cap sync android
 
