@@ -176,7 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const recordAttempt = useCallback(
-    (questionId: string, isCorrect: boolean, timeSpentSec: number, subject?: string) => {
+    (_questionId: string, isCorrect: boolean, _timeSpentSec: number, subject?: string) => {
       setUser((prev) => {
         if (!prev) return prev
         const today = new Date().toISOString().split('T')[0]

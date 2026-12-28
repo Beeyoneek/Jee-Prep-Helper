@@ -1,7 +1,7 @@
 import { ButtonLink } from '../components/ButtonLink'
 import { GlassCard } from '../components/GlassCard'
-import { BarChart3 } from '../components/Logo'
-import { EXAMS, SUBJECTS } from '../data/catalog'
+// BarChart3 icon comes from lucide in JSX below
+import { SUBJECTS } from '../data/catalog'
 import { PYQ_QUESTIONS, getPyqStats } from '../data/pyq'
 
 export function Insights() {

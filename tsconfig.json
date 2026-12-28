@@ -13,5 +13,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/data/pyq/jeeMainData.ts", "src/data/pyq/jeeAdvanced2025.ts"]
 }

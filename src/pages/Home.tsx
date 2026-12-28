@@ -73,7 +73,7 @@ export function Home() {
           <h2 id="subjects" className="text-lg font-semibold">Subjects</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {SUBJECTS.map(({ id, name, blurb, icon: Icon }) => {
+          {SUBJECTS.map(({ name, blurb, icon: Icon }) => {
             const subjectCount = stats.bySubject[name] ?? 0
             const totalForSubject = stats.total > 0 ? stats.total : 1
             const pct = Math.min(100, Math.round((subjectCount / totalForSubject) * 100))
