@@ -1,39 +1,64 @@
-# BEEYONEEK
-**Be Unique. Be Unstoppable.** A mobile-first JEE preparation and PYQ practice app. Current state: Step 3 of 10.
+# BEEYONEEK 🚀
+**Be Unique. Be Unstoppable.** — The ultimate offline-first mobile & web JEE PYQ practice app built with React 19, TypeScript, Tailwind CSS, and Capacitor.
 
-## Install and run
-Needs Node.js 20.19+ (22 LTS recommended) and internet for the first install.
+![Home Screen](docs/screenshots/home.jpg) ![Practice Screen](docs/screenshots/practice.jpg) ![Profile Screen](docs/screenshots/profile.jpg)
 
-    npm install
-    npm run dev        # open http://localhost:5173
-    npm run build      # type-check + production build into dist/
-    npm run preview    # serve the build
+---
 
-## Step 3: Question Bank & Personal PDF Importer
-- **JEE PYQ Library**: 90 verified/audited questions across JEE Main (2016–2024), JEE Advanced (2023, 2025), and AIEEE (2008, 2012) with source attribution, marking schemes, and verification flags (`src/data/pyq/`).
-- **My Personal Question Library**: Strictly separated `localStorage`-backed personal collections (`src/hooks/usePersonalLibrary.ts`) with an in-app PDF-referenced entry & JSON bulk-import modal (`src/components/PersonalImportModal.tsx`).
-- **Offline PDF Parser CLI**: Convert any local PDF (such as a tough Physics questions PDF) into BEEYONEEK JSON with optional page-image rendering:
+## 🌟 Key Features
 
-    python3 scripts/import_pdf_questions.py path/to/questions.pdf \
-      --collection "Tough Physics Set" \
-      --subject Physics \
-      --chapter "Rotational Motion" \
-      --difficulty Hard \
-      --render-pages \
-      --out tough_physics.json
+- **5,752+ Verified JEE PYQs**: Comprehensive question bank covering JEE Main & Advanced (2007–2026) across Physics, Chemistry, and Mathematics.
+- **Offline-First & Cloud Sync**: LocalStorage persistence combined with Firebase / Firestore real-time cloud sync (`src/services/cloudSync.ts`).
+- **Mistake Book & Revision**: Intelligent flagging and review filters (bookmarked, to-revise, mastered, incorrect attempts) in `src/pages/Revision.tsx`.
+- **Exam Simulation**: Timed practice mode with rich math rendering (`MathText.tsx`) and instant step-by-step solutions.
+- **Mobile Ready (Capacitor & AdMob)**: Configured for native Android APK compilation with integrated AdMob banner, interstitial, and rewarded ad units (`src/components/AdMob.tsx`).
+- **Analytics & Insights**: Deep performance breakdown by subject, chapter, accuracy, and streak tracking (`src/pages/Insights.tsx`).
 
-  Then open **Practice -> Question Bank -> My Collection -> Import PDF / JSON** and load `tough_physics.json`.
+---
 
-## Reports
-- `docs/SOURCE_AUDIT.md`
-- `docs/COVERAGE_MATRIX.md`
-- `docs/MISSING_DATA_REPORT.md`
-- `docs/ANSWER_VERIFICATION_REPORT.md`
+## 🛠️ Tech Stack
 
-## Dependencies
-react, react-dom, framer-motion, lucide-react. Dev: vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite, typescript, @types/react, @types/react-dom.
+- **Frontend**: React 19, Vite, Tailwind CSS v4, Framer Motion, Lucide Icons.
+- **Mobile**: Capacitor (Android / iOS).
+- **Backend / Sync**: Firebase Auth & Firestore.
+- **State Management**: React Context (`AuthContext.tsx`), Custom Hooks (`useSelection.ts`, `usePersonalLibrary.ts`).
 
-## Test on an Android phone
-1. Put laptop and phone on the same Wi-Fi.
-2. Run `npm run dev -- --host`.
-3. Open the printed "Network" address (like http://192.168.x.x:5173) in Chrome on the phone.
+---
+
+## 🚀 Getting Started
+
+```bash
+# Clone the repository
+git clone https://github.com/Beeyoneek/Jee-Prep-Helper.git
+cd Jee-Prep-Helper
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+---
+
+## 📦 Building for Android (APK)
+
+```bash
+# Build web assets and sync with Capacitor
+npm run build
+npx cap sync android
+
+# Open Android Studio or compile debug APK via Gradle
+cd android
+./gradlew assembleDebug
+```
+
+Alternatively, trigger the automated GitHub Actions workflow (`.github/workflows/build-apk.yml`) via `workflow_dispatch` to generate and download the `app-debug` APK artifact directly.
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for details.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
