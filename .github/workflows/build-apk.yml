@@ -19,6 +19,7 @@ jobs:
           java-version: '17'
 
       - run: npm install
+      - run: ls -R node_modules | head -50
 
       - run: npx tsc --noEmit
       - run: npx vite build
